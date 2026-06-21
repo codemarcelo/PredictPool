@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PredictPool | Copa do Mundo 2026</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script defer src="/js/app.js"></script>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="/">
+                <span class="brand-mark">PP</span>
+                <span>
+                    <strong>PredictPool</strong>
+                    <small>Bolão Copa 2026</small>
+                </span>
+            </a>
+            <nav>
+                <a href="#matches">Partidas</a>
+                <a href="#pools">Bolões</a>
+                <a href="#leaderboard">Classificação</a>
+                <a id="auth-link" href="#login">Entrar</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="hero-content">
+                    <p class="eyebrow">FIFA World Cup 2026</p>
+                    <h1>Monte seu bolão com resultados validados em tempo real.</h1>
+                    <p>Acompanhe partidas da Copa do Mundo, faça palpites antes do apito inicial e veja a classificação atualizada do seu bolão.</p>
+                    <div class="hero-actions">
+                        <a class="button primary" href="#matches">Ver jogos</a>
+                        <a class="button ghost" href="#pools">Criar bolão</a>
+                    </div>
+                </div>
+                <div class="score-card" aria-label="Placar destaque">
+                    <span class="live-dot"></span>
+                    <p>Em andamento</p>
+                    <div class="teams">
+                        <strong>France</strong>
+                        <span>1 x 1</span>
+                        <strong>Germany</strong>
+                    </div>
+                    <small>Grupo D · 20:00</small>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <article>
+                    <strong>16</strong>
+                    <span>Jogos cadastrados</span>
+                </article>
+                <article>
+                    <strong>JWT</strong>
+                    <span>Endpoints protegidos</span>
+                </article>
+                <article>
+                    <strong>2026</strong>
+                    <span>Temporada ativa</span>
+                </article>
+            </section>
+
+            <section id="matches" class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Matches</p>
+                        <h2>Partidas da Copa 2026</h2>
+                    </div>
+                    <span class="pill">Resultados validados</span>
+                </div>
+                <div id="match-list" class="match-list">
+                    <article class="match-card finished">
+                        <span class="match-round">Grupo A</span>
+                        <div class="match-teams">
+                            <strong>Estados Unidos</strong>
+                            <b>2 x 1</b>
+                            <strong>México</strong>
+                        </div>
+                        <small>Encerrada · 11/06/2026</small>
+                    </article>
+                    <article class="match-card live">
+                        <span class="match-round">Grupo D</span>
+                        <div class="match-teams">
+                            <strong>France</strong>
+                            <b>1 x 1</b>
+                            <strong>Germany</strong>
+                        </div>
+                        <small>Em andamento · 17/06/2026</small>
+                    </article>
+                    <article class="match-card scheduled">
+                        <span class="match-round">Grupo D</span>
+                        <div class="match-teams">
+                            <strong>Portugal</strong>
+                            <b>vs</b>
+                            <strong>England</strong>
+                        </div>
+                        <small>Aberta para palpites · 18/06/2026</small>
+                    </article>
+                </div>
+            </section>
+
+            <section id="pools" class="panel split">
+                <div>
+                    <p class="eyebrow">Pools</p>
+                    <h2>Crie bolões privados</h2>
+                    <p>Organize grupos com amigos, registre palpites por partida e acompanhe a pontuação automaticamente.</p>
+                    <form id="pool-form" class="inline-form">
+                        <input id="pool-name" type="text" placeholder="Nome do bolão">
+                        <button class="button primary" type="submit">Criar</button>
+                    </form>
+                    <p id="pool-message" class="form-status"></p>
+                </div>
+                <div class="bet-card">
+                    <p class="eyebrow">Bet slip</p>
+                    <h3>Portugal x England</h3>
+                    <input id="bet-match-id" type="hidden" value="m008">
+                    <div class="score-inputs">
+                        <label>
+                            Portugal
+                            <input id="bet-home-score" type="number" min="0" max="30" value="2">
+                        </label>
+                        <label>
+                            England
+                            <input id="bet-away-score" type="number" min="0" max="30" value="1">
+                        </label>
+                    </div>
+                    <button id="save-bet" class="button primary full" type="button">Salvar palpite</button>
+                    <p id="bet-message" class="form-status"></p>
+                </div>
+            </section>
+
+            <section id="leaderboard" class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Leaderboard</p>
+                        <h2>Classificação</h2>
+                    </div>
+                    <span class="pill">Ao vivo</span>
+                </div>
+                <div class="table">
+                    <div class="table-row header">
+                        <span>#</span>
+                        <span>Usuário</span>
+                        <span>Pontos</span>
+                        <span>Resultados exatos</span>
+                    </div>
+                    <div class="table-row">
+                        <span>1</span>
+                        <span>Marcelo</span>
+                        <strong>38</strong>
+                        <span>4</span>
+                    </div>
+                    <div class="table-row">
+                        <span>2</span>
+                        <span>Ana</span>
+                        <strong>31</strong>
+                        <span>3</span>
+                    </div>
+                    <div class="table-row">
+                        <span>3</span>
+                        <span>João</span>
+                        <strong>24</strong>
+                        <span>2</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="login" class="panel auth">
+                <div>
+                    <p class="eyebrow">Access</p>
+                    <h2>Entre para apostar</h2>
+                    <p>Todos os endpoints da API exigem token JWT. Após o login, envie o token no cabeçalho Authorization.</p>
+                </div>
+                <form id="login-form" class="auth-form">
+                    <label>
+                        E-mail
+                        <input id="login-email" type="email" placeholder="usuario@exemplo.com">
+                    </label>
+                    <label>
+                        Senha
+                        <input id="login-password" type="password" placeholder="******">
+                    </label>
+                    <button class="button primary full" type="submit">Entrar</button>
+                    <p id="login-message" class="form-status"></p>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+server.port=8081
+
+jwt.secret=predictpool-auth-service-secret-key-for-jwt-2026
+jwt.expiration-minutes=120

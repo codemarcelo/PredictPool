@@ -1,0 +1,13 @@
+server:
+  port: 8082
+
+jwt:
+  secret: predictpool-auth-service-secret-key-for-jwt-2026
+  expiration-minutes: 120
+
+worldcup:
+  external:
+    enabled: true
+    baseUrl: https://api.football-data.org/v4
+    competition-code: WC
+    api-token: ${FOOTBALL_DATA_API_TOKEN:}

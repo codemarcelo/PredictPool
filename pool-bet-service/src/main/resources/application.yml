@@ -1,0 +1,6 @@
+server.port=8083
+
+jwt.secret=predictpool-auth-service-secret-key-for-jwt-2026
+jwt.expiration-minutes=120
+
+services.worldcup.base-url=http://localhost:8082
