@@ -7,6 +7,7 @@ public record WorldCupExternalProperties(
         boolean enabled,
         String baseUrl,
         String competitionCode,
+        int season,
         String apiToken
 ) {
 }

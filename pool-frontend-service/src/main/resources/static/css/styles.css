@@ -432,6 +432,27 @@ input:focus {
     align-items: center;
 }
 
+.login-hint {
+    display: grid;
+    gap: 8px;
+    width: min(100%, 340px);
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid rgba(60, 242, 183, 0.28);
+    border-radius: 8px;
+    background: rgba(60, 242, 183, 0.07);
+    color: var(--muted);
+}
+
+.login-hint strong {
+    color: var(--text);
+}
+
+.login-hint .button {
+    margin-top: 6px;
+    justify-self: start;
+}
+
 .auth-form {
     display: grid;
     gap: 14px;

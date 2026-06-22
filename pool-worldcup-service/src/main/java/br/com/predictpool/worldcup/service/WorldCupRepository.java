@@ -1,6 +1,7 @@
 package br.com.predictpool.worldcup.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -15,7 +16,10 @@ public class WorldCupRepository {
     private final Map<String, Match> matches = new ConcurrentHashMap<>();
 
     public List<Match> findAll() {
-        return matches.values().stream().sorted((a, b) -> a.kickoffAt().compareTo(b.kickoffAt())).toList();
+        return matches.values().stream()
+                .filter(match -> match != null && match.id() != null && !match.id().isBlank())
+                .sorted(Comparator.comparing(Match::kickoffAt, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
     }
 
     public Match findById(String id) {
@@ -23,13 +27,19 @@ public class WorldCupRepository {
     }
 
     public List<Match> saveAll(List<Match> matches) {
-        matches.forEach(match -> this.matches.put(match.id(), match));
+        if (matches == null) {
+            return findAll();
+        }
+
+        matches.stream()
+                .filter(match -> match != null && match.id() != null && !match.id().isBlank())
+                .forEach(match -> this.matches.put(match.id(), match));
         return findAll();
     }
 
-    public void replaceWithSeed(List<Match> seedMatches) {
-        matches.clear();
-        saveAll(seedMatches);
+    public void replaceAll(List<Match> matches) {
+        this.matches.clear();
+        saveAll(matches);
     }
 
     public LocalDateTime now() {

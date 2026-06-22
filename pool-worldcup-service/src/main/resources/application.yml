@@ -10,4 +10,5 @@ worldcup:
     enabled: true
     baseUrl: https://api.football-data.org/v4
     competition-code: WC
+    season: 2026
     api-token: ${FOOTBALL_DATA_API_TOKEN:}

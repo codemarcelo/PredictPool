@@ -1,8 +1,10 @@
 package br.com.predictpool.worldcup.client;
 
+import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,18 +41,20 @@ public class FootballDataClient implements WorldCupResultProvider {
             return List.of();
         }
 
-        String endpoint = "/competitions/" + properties.competitionCode() + "/matches";
+        String endpoint = "/competitions/" + properties.competitionCode() + "/matches?season=" + properties.season();
         log.info("Buscando resultados reais da Copa do Mundo 2026 na API externa: {}{}", properties.baseUrl(), endpoint);
 
         List<Match> matches = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/competitions/{competitionCode}/matches")
+                        .queryParam("season", properties.season())
                         .build(properties.competitionCode()))
                 .header("X-Auth-Token", properties.apiToken())
                 .retrieve()
                 .bodyToMono(FootballDataMatchesResponse.class)
-                .map(response -> response.matches().stream()
+                .map(response -> safeMatches(response).stream()
                         .map(this::toMatch)
+                        .filter(Objects::nonNull)
                         .toList())
                 .block();
 
@@ -74,25 +78,65 @@ public class FootballDataClient implements WorldCupResultProvider {
     }
 
     private Match toMatch(FootballDataMatchResponse match) {
+        if (match == null || match.id() == null) {
+            return null;
+        }
+
+        String id = match.id().toString();
+        LocalDateTime kickoffAt = parseKickoffAt(id, match.utcDate());
+        if (kickoffAt == null) {
+            return null;
+        }
+
+        FootballDataFullTime fullTime = match.score() == null ? null : match.score().fullTime();
+
         return new Match(
-                match.id().toString(),
+                id,
                 "fifa-world-cup-2026",
                 match.stage(),
-                match.homeTeam().name(),
-                match.awayTeam().name(),
-                LocalDateTime.from(OffsetDateTime.parse(match.utcDate()).toLocalDateTime()),
+                teamName(match.homeTeam()),
+                teamName(match.awayTeam()),
+                kickoffAt,
                 toStatus(match.status()),
-                score(match.scores().fullTime().home()),
-                score(match.scores().fullTime().away()),
+                score(fullTime == null ? null : fullTime.home()),
+                score(fullTime == null ? null : fullTime.away()),
                 "football-data.org",
                 LocalDateTime.now()
         );
     }
 
+    private LocalDateTime parseKickoffAt(String id, String utcDate) {
+        if (utcDate == null || utcDate.isBlank()) {
+            log.warn("Partida externa {} possui data ausente. Registro ignorado.", id);
+            return null;
+        }
+
+        try {
+            return LocalDateTime.from(OffsetDateTime.parse(utcDate).toLocalDateTime());
+        } catch (DateTimeException exception) {
+            log.warn("Partida externa {} possui data inválida: {}. Registro ignorado.", id, utcDate);
+            return null;
+        }
+    }
+
+    private List<FootballDataMatchResponse> safeMatches(FootballDataMatchesResponse response) {
+        return response == null || response.matches() == null ? List.of() : response.matches().stream()
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private String teamName(FootballDataTeam team) {
+        return team == null || team.name() == null || team.name().isBlank() ? "A definir" : team.name();
+    }
+
     private MatchStatus toStatus(String status) {
+        if (status == null) {
+            return MatchStatus.SCHEDULED;
+        }
+
         return switch (status) {
-            case "FINISHED" -> MatchStatus.FINISHED;
-            case "IN_PLAY", "TIMED", "PAUSED" -> MatchStatus.IN_PLAY;
+            case "FINISHED", "AWARDED" -> MatchStatus.FINISHED;
+            case "IN_PLAY", "PAUSED", "SUSPENDED" -> MatchStatus.IN_PLAY;
             case "POSTPONED" -> MatchStatus.POSTPONED;
             case "CANCELED" -> MatchStatus.CANCELED;
             default -> MatchStatus.SCHEDULED;
@@ -114,7 +158,7 @@ record FootballDataMatchResponse(
         String stage,
         FootballDataTeam homeTeam,
         FootballDataTeam awayTeam,
-        FootballDataScore scores
+        FootballDataScore score
 ) {
 }
 

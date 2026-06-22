@@ -14,13 +14,13 @@
                 <span class="brand-mark">PP</span>
                 <span>
                     <strong>PredictPool</strong>
-                    <small>Bolão Copa 2026</small>
+                    <small>Bolao Copa 2026</small>
                 </span>
             </a>
             <nav>
                 <a href="#matches">Partidas</a>
-                <a href="#pools">Bolões</a>
-                <a href="#leaderboard">Classificação</a>
+                <a href="#pools">Boloes</a>
+                <a href="#leaderboard">Classificacao</a>
                 <a id="auth-link" href="#login">Entrar</a>
             </nav>
         </header>
@@ -29,28 +29,28 @@
             <section class="hero">
                 <div class="hero-content">
                     <p class="eyebrow">FIFA World Cup 2026</p>
-                    <h1>Monte seu bolão com resultados validados em tempo real.</h1>
-                    <p>Acompanhe partidas da Copa do Mundo, faça palpites antes do apito inicial e veja a classificação atualizada do seu bolão.</p>
+                    <h1>Monte seu bolao com resultados validados em tempo real.</h1>
+                    <p>Acompanhe partidas da Copa do Mundo, faca palpites antes do apito inicial e veja a classificacao atualizada do seu bolao.</p>
                     <div class="hero-actions">
                         <a class="button primary" href="#matches">Ver jogos</a>
-                        <a class="button ghost" href="#pools">Criar bolão</a>
+                        <a class="button ghost" href="#pools">Criar bolao</a>
                     </div>
                 </div>
                 <div class="score-card" aria-label="Placar destaque">
-                    <span class="live-dot"></span>
-                    <p>Em andamento</p>
+                    <span id="featured-dot" class="live-dot"></span>
+                    <p id="featured-status">Aguardando login</p>
                     <div class="teams">
-                        <strong>France</strong>
-                        <span>1 x 1</span>
-                        <strong>Germany</strong>
+                        <strong id="featured-home">-</strong>
+                        <span id="featured-score">vs</span>
+                        <strong id="featured-away">-</strong>
                     </div>
-                    <small>Grupo D · 20:00</small>
+                    <small id="featured-detail">Dados carregados pela API oficial</small>
                 </div>
             </section>
 
             <section class="stats-grid">
                 <article>
-                    <strong>16</strong>
+                    <strong id="matches-count">-</strong>
                     <span>Jogos cadastrados</span>
                 </article>
                 <article>
@@ -72,58 +72,32 @@
                     <span class="pill">Resultados validados</span>
                 </div>
                 <div id="match-list" class="match-list">
-                    <article class="match-card finished">
-                        <span class="match-round">Grupo A</span>
-                        <div class="match-teams">
-                            <strong>Estados Unidos</strong>
-                            <b>2 x 1</b>
-                            <strong>México</strong>
-                        </div>
-                        <small>Encerrada · 11/06/2026</small>
-                    </article>
-                    <article class="match-card live">
-                        <span class="match-round">Grupo D</span>
-                        <div class="match-teams">
-                            <strong>France</strong>
-                            <b>1 x 1</b>
-                            <strong>Germany</strong>
-                        </div>
-                        <small>Em andamento · 17/06/2026</small>
-                    </article>
-                    <article class="match-card scheduled">
-                        <span class="match-round">Grupo D</span>
-                        <div class="match-teams">
-                            <strong>Portugal</strong>
-                            <b>vs</b>
-                            <strong>England</strong>
-                        </div>
-                        <small>Aberta para palpites · 18/06/2026</small>
-                    </article>
+                    <p class="form-status">Entre para carregar as partidas reais.</p>
                 </div>
             </section>
 
             <section id="pools" class="panel split">
                 <div>
                     <p class="eyebrow">Pools</p>
-                    <h2>Crie bolões privados</h2>
-                    <p>Organize grupos com amigos, registre palpites por partida e acompanhe a pontuação automaticamente.</p>
+                    <h2>Crie boloes privados</h2>
+                    <p>Organize grupos com amigos, registre palpites por partida e acompanhe a pontuacao automaticamente.</p>
                     <form id="pool-form" class="inline-form">
-                        <input id="pool-name" type="text" placeholder="Nome do bolão">
+                        <input id="pool-name" type="text" placeholder="Nome do bolao">
                         <button class="button primary" type="submit">Criar</button>
                     </form>
                     <p id="pool-message" class="form-status"></p>
                 </div>
                 <div class="bet-card">
                     <p class="eyebrow">Bet slip</p>
-                    <h3>Portugal x England</h3>
-                    <input id="bet-match-id" type="hidden" value="m008">
+                    <h3 id="bet-title">Selecione uma partida aberta</h3>
+                    <input id="bet-match-id" type="hidden" value="">
                     <div class="score-inputs">
                         <label>
-                            Portugal
+                            <span id="bet-home-team">Mandante</span>
                             <input id="bet-home-score" type="number" min="0" max="30" value="2">
                         </label>
                         <label>
-                            England
+                            <span id="bet-away-team">Visitante</span>
                             <input id="bet-away-score" type="number" min="0" max="30" value="1">
                         </label>
                     </div>
@@ -136,34 +110,22 @@
                 <div class="panel-header">
                     <div>
                         <p class="eyebrow">Leaderboard</p>
-                        <h2>Classificação</h2>
+                        <h2>Classificacao</h2>
                     </div>
                     <span class="pill">Ao vivo</span>
                 </div>
                 <div class="table">
                     <div class="table-row header">
                         <span>#</span>
-                        <span>Usuário</span>
+                        <span>Usuario</span>
                         <span>Pontos</span>
                         <span>Resultados exatos</span>
                     </div>
                     <div class="table-row">
-                        <span>1</span>
-                        <span>Marcelo</span>
-                        <strong>38</strong>
-                        <span>4</span>
-                    </div>
-                    <div class="table-row">
-                        <span>2</span>
-                        <span>Ana</span>
-                        <strong>31</strong>
-                        <span>3</span>
-                    </div>
-                    <div class="table-row">
-                        <span>3</span>
-                        <span>João</span>
-                        <strong>24</strong>
-                        <span>2</span>
+                        <span>-</span>
+                        <span>Crie ou selecione um bolao</span>
+                        <strong>-</strong>
+                        <span>-</span>
                     </div>
                 </div>
             </section>
@@ -172,7 +134,13 @@
                 <div>
                     <p class="eyebrow">Access</p>
                     <h2>Entre para apostar</h2>
-                    <p>Todos os endpoints da API exigem token JWT. Após o login, envie o token no cabeçalho Authorization.</p>
+                    <p>Todos os endpoints da API exigem token JWT. A sessao e usada pelo front para consultar partidas, criar boloes e salvar palpites.</p>
+                    <div class="login-hint">
+                        <strong>Usuario de teste</strong>
+                        <span>teste@predictpool.com</span>
+                        <span>Predict@2026</span>
+                        <button id="fill-test-login" class="button ghost" type="button">Usar credenciais</button>
+                    </div>
                 </div>
                 <form id="login-form" class="auth-form">
                     <label>

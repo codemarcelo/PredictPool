@@ -33,32 +33,33 @@ public class WorldCupService {
     private static final int SEASON = 2026;
 
     private final WorldCupRepository repository;
-    private final SeedWorldCupResultProvider seedProvider;
     private final FootballDataClient externalProvider;
 
     public WorldCupService(
             WorldCupRepository repository,
-            SeedWorldCupResultProvider seedProvider,
             FootballDataClient externalProvider
     ) {
         this.repository = repository;
-        this.seedProvider = seedProvider;
         this.externalProvider = externalProvider;
     }
 
     @jakarta.annotation.PostConstruct
     public void initialize() {
-        repository.replaceWithSeed(seedProvider.fetchMatches());
-        log.info("Dados locais iniciais carregados. Eles só devem ser usados como fallback quando a API externa não retornar partidas reais.");
         syncResults();
     }
 
     public MatchesResponse listMatches() {
+        List<Match> matches = repository.findAll().stream()
+                .filter(this::isValidMatch)
+                .toList();
+
+        log.info("Listando {} partidas carregadas no worldcup-service.", matches.size());
+
         return new MatchesResponse(
                 COMPETITION_ID,
                 "FIFA World Cup 2026",
                 SEASON,
-                repository.findAll().stream().map(this::toResponse).toList()
+                matches.stream().map(this::toResponse).toList()
         );
     }
 
@@ -73,7 +74,7 @@ public class WorldCupService {
 
     public StandingsResponse listStandings() {
         Map<String, List<Match>> matchesByGroup = repository.findAll().stream()
-                .filter(match -> match.status() == MatchStatus.FINISHED)
+                .filter(Match::hasResult)
                 .collect(Collectors.groupingBy(Match::round));
 
         List<Standings> standings = matchesByGroup.entrySet().stream()
@@ -90,40 +91,52 @@ public class WorldCupService {
         try {
             externalMatches = externalProvider.fetchMatches();
         } catch (RuntimeException exception) {
+            repository.replaceAll(List.of());
             log.error("Falha ao buscar resultados reais na API externa: {}", exception.getMessage());
             return new MatchSyncResponse(COMPETITION_ID, SEASON, "football-data.org", LocalDateTime.now(), 0);
         }
 
         if (externalMatches == null || externalMatches.isEmpty()) {
-            log.warn("Nenhum resultado real retornado pela API externa. Os dados atuais continuam usando o fallback local.");
+            repository.replaceAll(List.of());
+            log.warn("Nenhum resultado real retornado pela API externa. Nenhuma partida sera exibida.");
             return new MatchSyncResponse(COMPETITION_ID, SEASON, "football-data.org", LocalDateTime.now(), 0);
         }
 
-        int updated = 0;
-        int received = externalMatches.size();
-        for (Match externalMatch : externalMatches) {
-            Match current = repository.findById(externalMatch.id());
-            if (current != null && current.status() != MatchStatus.FINISHED && externalMatch.hasResult()) {
-                repository.saveAll(List.of(externalMatch));
-                updated++;
-            }
+        List<Match> validMatches = externalMatches.stream()
+                .filter(this::isValidMatch)
+                .toList();
+
+        if (validMatches.isEmpty()) {
+            repository.replaceAll(List.of());
+            log.warn("Nenhum resultado real válido retornado pela API externa. Nenhuma partida sera exibida.");
+            return new MatchSyncResponse(COMPETITION_ID, SEASON, "football-data.org", LocalDateTime.now(), 0);
         }
 
-        if (updated == 0) {
-            log.warn("API externa retornou {} partidas, mas nenhuma partida local foi atualizada. Verifique ids, competição e status das partidas.", received);
-        } else {
-            log.info("Sincronização concluída: {} partidas atualizadas com resultados reais.", updated);
-        }
+        repository.replaceAll(validMatches);
+        log.info("Sincronizacao concluida: {} partidas reais carregadas da API externa.", validMatches.size());
 
-        return new MatchSyncResponse(COMPETITION_ID, SEASON, "football-data.org", LocalDateTime.now(), updated);
+        return new MatchSyncResponse(COMPETITION_ID, SEASON, "football-data.org", LocalDateTime.now(), validMatches.size());
+    }
+
+    private boolean isValidMatch(Match match) {
+        return match != null
+                && match.id() != null && !match.id().isBlank()
+                && match.homeTeam() != null && !match.homeTeam().isBlank()
+                && match.awayTeam() != null && !match.awayTeam().isBlank()
+                && match.kickoffAt() != null
+                && match.status() != null;
     }
 
     private Match findMatch(String id) {
         return Optional.ofNullable(repository.findById(id))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Partida não encontrada"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Partida nao encontrada"));
     }
 
     private MatchResponse toResponse(Match match) {
+        if (!isValidMatch(match)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Partida nao encontrada");
+        }
+
         return new MatchResponse(
                 match.id(),
                 match.competitionId(),
@@ -143,10 +156,15 @@ public class WorldCupService {
     private List<TeamStanding> calculateStandings(List<Match> matches) {
         Map<String, TeamStanding> standings = matches.stream()
                 .flatMap(match -> List.of(match.homeTeam(), match.awayTeam()).stream())
+                .filter(team -> team != null && !team.isBlank())
                 .distinct()
                 .collect(Collectors.toMap(Function.identity(), team -> new TeamStanding(team, 0, 0, 0, 0, 0, 0, 0)));
 
         for (Match match : matches) {
+            if (!isValidMatch(match) || match.homeScore() == null || match.awayScore() == null) {
+                continue;
+            }
+
             update(match.homeTeam(), match.homeScore(), match.awayScore(), standings);
             update(match.awayTeam(), match.awayScore(), match.homeScore(), standings);
         }
