@@ -13,7 +13,7 @@ import jakarta.annotation.PostConstruct;
 public class TestUserConfig {
 
     private static final String EMAIL = "teste@predictpool.com";
-    private static final String PASSWORD = "";
+    private static final String PASSWORD = "Predict@2026";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;

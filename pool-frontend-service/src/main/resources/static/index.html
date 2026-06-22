@@ -21,6 +21,9 @@
                 <a href="#matches">Partidas</a>
                 <a href="#pools">Boloes</a>
                 <a href="#leaderboard">Classificacao</a>
+                <a href="#history">Historico</a>
+                <a href="#upcoming">Futuras</a>
+                <a href="#knockout">Quartas</a>
                 <a id="auth-link" href="#login">Entrar</a>
             </nav>
         </header>
@@ -36,7 +39,7 @@
                         <a class="button ghost" href="#pools">Criar bolao</a>
                     </div>
                 </div>
-                <div class="score-card" aria-label="Placar destaque">
+<div class="score-card" aria-label="Placar destaque">
                     <span id="featured-dot" class="live-dot"></span>
                     <p id="featured-status">Aguardando login</p>
                     <div class="teams">
@@ -45,6 +48,16 @@
                         <strong id="featured-away">-</strong>
                     </div>
                     <small id="featured-detail">Dados carregados pela API oficial</small>
+                    <div id="featured-stats" class="featured-stats" style="display: none; margin-top: 18px;">
+                        <div style="margin-bottom: 8px;">
+                            <strong style="color: var(--cyan); font-size: 0.75rem; text-transform: uppercase;">Artilheiros</strong>
+                            <small id="featured-scorers" style="color: var(--muted);"></small>
+                        </div>
+                        <div>
+                            <strong style="color: var(--red); font-size: 0.75rem; text-transform: uppercase;">Expulsos</strong>
+                            <small id="featured-redcards" style="color: var(--muted);"></small>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -154,6 +167,45 @@
                     <button class="button primary full" type="submit">Entrar</button>
                     <p id="login-message" class="form-status"></p>
                 </form>
+            </section>
+
+            <section id="history" class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">History</p>
+                        <h2>Historico de Partidas</h2>
+                    </div>
+                    <span class="pill">Finalizadas</span>
+                </div>
+                <div id="history-list" class="match-list">
+                    <p class="form-status">Carregue as partidas para ver o historico.</p>
+                </div>
+            </section>
+
+            <section id="upcoming" class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Upcoming</p>
+                        <h2>Partidas Futuras</h2>
+                    </div>
+                    <span class="pill">Agendadas</span>
+                </div>
+                <div id="upcoming-list" class="match-list">
+                    <p class="form-status">Carregue as partidas para ver as agendadas.</p>
+                </div>
+            </section>
+
+            <section id="knockout" class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Knockout</p>
+                        <h2>Quartas de Final</h2>
+                    </div>
+                    <span class="pill">A definir</span>
+                </div>
+                <div id="knockout-list" class="match-list">
+                    <p class="form-status">Definição apos fase de grupos.</p>
+                </div>
             </section>
         </main>
     </div>

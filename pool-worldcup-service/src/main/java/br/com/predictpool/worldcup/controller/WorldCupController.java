@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.com.predictpool.worldcup.dto.MatchResponse;
+import br.com.predictpool.worldcup.dto.MatchStatsResponse;
 import br.com.predictpool.worldcup.dto.MatchSyncResponse;
 import br.com.predictpool.worldcup.dto.MatchesResponse;
 import br.com.predictpool.worldcup.dto.StandingsResponse;
@@ -26,7 +27,7 @@ public class WorldCupController {
     }
 
     @GetMapping
-    public Object competition(@RequestAttribute(required = false) String userId) {
+    public Object competition(@RequestAttribute(name = "userId", required = false) String userId) {
         requireUser(userId);
         return new Object() {
             public String competitionId = "fifa-world-cup-2026";
@@ -37,7 +38,7 @@ public class WorldCupController {
     }
 
     @GetMapping("/matches")
-    public MatchesResponse matches(@RequestAttribute(required = false) String userId) {
+    public MatchesResponse matches(@RequestAttribute(name = "userId", required = false) String userId) {
         requireUser(userId);
         return worldCupService.listMatches();
     }
@@ -45,7 +46,7 @@ public class WorldCupController {
     @GetMapping("/matches/{id}")
     public MatchResponse match(
             @PathVariable String id,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         requireUser(userId);
         return worldCupService.getMatch(id);
@@ -54,20 +55,29 @@ public class WorldCupController {
     @GetMapping("/matches/{id}/bet-eligibility")
     public MatchResponse betEligibility(
             @PathVariable String id,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         requireUser(userId);
         return worldCupService.getBetEligibility(id);
     }
 
     @GetMapping("/standings")
-    public StandingsResponse standings(@RequestAttribute(required = false) String userId) {
+    public StandingsResponse standings(@RequestAttribute(name = "userId", required = false) String userId) {
         requireUser(userId);
         return worldCupService.listStandings();
     }
 
+    @GetMapping("/matches/{id}/stats")
+    public MatchStatsResponse matchStats(
+            @PathVariable String id,
+            @RequestAttribute(name = "userId", required = false) String userId
+    ) {
+        requireUser(userId);
+        return worldCupService.getMatchStats(id);
+    }
+
     @PostMapping("/sync-results")
-    public MatchSyncResponse syncResults(@RequestAttribute(required = false) String userId) {
+    public MatchSyncResponse syncResults(@RequestAttribute(name = "userId", required = false) String userId) {
         requireUser(userId);
         return worldCupService.syncResults();
     }

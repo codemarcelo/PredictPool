@@ -38,20 +38,20 @@ public class PoolController {
     @PostMapping
     public PoolResponse createPool(
             @Valid @RequestBody PoolRequest request,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         return betService.createPool(request.name(), requireUser(userId));
     }
 
     @GetMapping
-    public List<PoolResponse> listPools(@RequestAttribute(required = false) String userId) {
+    public List<PoolResponse> listPools(@RequestAttribute(name = "userId", required = false) String userId) {
         return betService.listPools(requireUser(userId));
     }
 
     @GetMapping("/{id}")
     public PoolResponse getPool(
             @PathVariable String id,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         return betService.getPool(id, requireUser(userId));
     }
@@ -59,7 +59,7 @@ public class PoolController {
     @GetMapping("/{id}/summary")
     public PoolSummaryResponse summary(
             @PathVariable String id,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         return betService.summary(id, requireUser(userId));
     }
@@ -67,7 +67,7 @@ public class PoolController {
     @GetMapping("/{id}/leaderboard")
     public List<LeaderboardEntry> leaderboard(
             @PathVariable String id,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         return betService.leaderboard(id, requireUser(userId));
     }
@@ -75,7 +75,7 @@ public class PoolController {
     @GetMapping("/{id}/bets")
     public List<BetResponse> listBets(
             @PathVariable String id,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         return betService.listBets(id, requireUser(userId));
     }
@@ -85,7 +85,7 @@ public class PoolController {
             @PathVariable String id,
             @PathVariable String matchId,
             @Valid @RequestBody BetRequest request,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         return betService.createBet(id, matchId, request, requireUser(userId));
     }
@@ -95,7 +95,7 @@ public class PoolController {
             @PathVariable String id,
             @PathVariable String matchId,
             @Valid @RequestBody BetRequest request,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         return betService.replaceBet(id, matchId, request, requireUser(userId));
     }
@@ -104,7 +104,7 @@ public class PoolController {
     public void deleteBet(
             @PathVariable String id,
             @PathVariable String matchId,
-            @RequestAttribute(required = false) String userId
+            @RequestAttribute(name = "userId", required = false) String userId
     ) {
         betService.deleteBet(id, matchId, requireUser(userId));
     }

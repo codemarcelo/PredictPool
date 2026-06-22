@@ -7,11 +7,28 @@ const TEST_USER = {
     email: 'teste@predictpool.com',
     password: 'Predict@2026'
 };
+const FLAG_ROOT = 'https://flagcdn.com/w40/';
+
+const countryCodes = {
+    'Brasil': 'BRA', 'Argentina': 'ARG', 'Estados Unidos': 'USA', 'México': 'MEX',
+    'Colômbia': 'COL', 'Peru': 'PER', 'Chile': 'CHI', 'Uruguai': 'URU',
+    'França': 'FRA', 'Alemanha': 'GER', 'Espanha': 'ESP', 'Itália': 'ITA',
+    'Inglaterra': 'ENG', 'Holanda': 'NED', 'Bélgica': 'BEL', 'Portugal': 'POR',
+    'Polônia': 'POL', 'Suécia': 'SWE', 'Noruega': 'NOR', 'Dinamarca': 'DEN',
+    'Japão': 'JPN', 'Coreia do Sul': 'KOR', 'Arábia Saudita': 'KSA', 'Irã': 'IRN',
+    'Austrália': 'AUS', 'Marrocos': 'MAR', 'Senegal': 'SEN', 'Nigéria': 'NGA',
+    'Egito': 'EGY', 'Tunísia': 'TUN', 'Argélia': 'ALG', 'Costa do Marfim': 'CIV',
+    'Gana': 'GHA', 'Quatar': 'QAT', 'Irã': 'IRN', 'Países Baixos': 'NED',
+    'Cameroon': 'CMR', 'Costa Rica': 'CRC', 'Nova Zelândia': 'NZL', 'Honduras': 'HON',
+    'Canadá': 'CAN', 'Jamaica': 'JAM', 'El Salvador': 'SLV', 'Porto Rico': 'PUR',
+    'Groenlândia': 'GRO', 'Portugal': 'POR', 'França': 'FRA', 'Alemanha': 'GER'
+};
 
 const state = {
     token: localStorage.getItem(TOKEN_KEY),
     currentPoolId: localStorage.getItem(POOL_KEY),
-    matches: []
+    matches: [],
+    standings: []
 };
 
 document.addEventListener('DOMContentLoaded', init);
@@ -20,6 +37,7 @@ function init() {
     updateAuthUI();
     bindEvents();
     loadMatches();
+    loadFeaturedMatch();
 }
 
 function bindEvents() {
@@ -142,6 +160,7 @@ function handleAuthLink(event) {
 async function loadMatches() {
     if (!state.token) {
         resetMatches('Entre para carregar as partidas reais.');
+        loadFeaturedMatch();
         return;
     }
 
@@ -163,6 +182,35 @@ async function loadMatches() {
     }
 }
 
+async function loadFeaturedMatch() {
+    const featuredStatus = document.getElementById('featured-status');
+    
+    if (!state.token) {
+        featuredStatus.textContent = 'Faca login para ver a partida em destaque';
+        return;
+    }
+
+    const liveMatch = state.matches.find(m => m.status === 'IN_PLAY');
+    const finishedMatch = state.matches.find(m => m.status === 'FINISHED');
+    const featured = liveMatch || finishedMatch || state.matches[0];
+
+    if (!featured) {
+        setFeatured('-', 'vs', '-', 'Aguardando dados', '-');
+        return;
+    }
+
+    const stats = await loadMatchStats(featured.id).catch(() => ({topScorers: [], redCards: []}));
+    setFeatured(
+        teamFlagAndCode(featured.homeTeam, featured.homeTeamCode),
+        matchScore(featured),
+        teamFlagAndCode(featured.awayTeam, featured.awayTeamCode),
+        statusLabel(featured),
+        `${featured.round || 'Copa 2026'} - ${formatDate(featured.kickoffAt)}`,
+        stats.topScorers || [],
+        stats.redCards || []
+    );
+}
+
 function renderMatches() {
     const list = document.getElementById('match-list');
     document.getElementById('matches-count').textContent = state.matches.length;
@@ -173,25 +221,46 @@ function renderMatches() {
     }
 
     list.innerHTML = state.matches.map(matchToCard).join('');
+    renderHistoryMatches();
+    renderUpcomingMatches();
+    renderKnockoutMatches();
 }
 
-function renderFeaturedMatch() {
-    const featured = state.matches.find(match => match.status === 'IN_PLAY')
-        || state.matches.find(match => match.status === 'FINISHED')
-        || state.matches[0];
-
-    if (!featured) {
-        setFeatured('-', 'vs', '-', 'Sem partida carregada', 'Dados carregados pela API oficial');
+function renderHistoryMatches() {
+    const list = document.getElementById('history-list');
+    const finished = state.matches.filter(m => m.status === 'FINISHED');
+    
+    if (!finished.length) {
+        list.innerHTML = '<p class="form-status">Nenhuma partida finalizada.</p>';
         return;
     }
+    
+    list.innerHTML = finished.map(matchToCard).join('');
+}
 
-    setFeatured(
-        featured.homeTeam,
-        matchScore(featured),
-        featured.awayTeam,
-        statusLabel(featured),
-        `${featured.round || 'Copa 2026'} - ${formatDate(featured.kickoffAt)}`
-    );
+function renderUpcomingMatches() {
+    const list = document.getElementById('upcoming-list');
+    const upcoming = state.matches.filter(m => m.status !== 'FINISHED' && m.status !== 'IN_PLAY');
+    
+    if (!upcoming.length) {
+        list.innerHTML = '<p class="form-status">Nenhuma partida futura.</p>';
+        return;
+    }
+    
+    list.innerHTML = upcoming.map(matchToCard).join('');
+}
+
+function renderKnockoutMatches() {
+    const list = document.getElementById('knockout-list');
+    const knockout = state.matches.filter(m => 
+        m.round && (m.round.includes('Quarter') || m.round.includes('Semi') || m.round.includes('Final') || m.round.includes('Round of')));
+    
+    if (!knockout.length) {
+        list.innerHTML = '<p class="form-status">Fase de grupos ainda nao concluida.</p>';
+        return;
+    }
+    
+    list.innerHTML = knockout.map(matchToCard).join('');
 }
 
 function renderBetSlip() {
@@ -209,8 +278,8 @@ function renderBetSlip() {
 
     document.getElementById('bet-title').textContent = `${openMatch.homeTeam} x ${openMatch.awayTeam}`;
     document.getElementById('bet-match-id').value = openMatch.id;
-    document.getElementById('bet-home-team').textContent = openMatch.homeTeam;
-    document.getElementById('bet-away-team').textContent = openMatch.awayTeam;
+    document.getElementById('bet-home-team').innerHTML = teamFlagAndCode(openMatch.homeTeam, openMatch.homeTeamCode);
+    document.getElementById('bet-away-team').innerHTML = teamFlagAndCode(openMatch.awayTeam, openMatch.awayTeamCode);
     saveBet.disabled = !state.token || !state.currentPoolId;
 }
 
@@ -218,16 +287,56 @@ function resetMatches(message) {
     state.matches = [];
     document.getElementById('matches-count').textContent = '-';
     document.getElementById('match-list').innerHTML = `<p class="form-status">${escapeHtml(message)}</p>`;
+    document.getElementById('history-list').innerHTML = '<p class="form-status">Faca login para ver o historico.</p>';
+    document.getElementById('upcoming-list').innerHTML = '<p class="form-status">Faca login para ver as partidas futuras.</p>';
+    document.getElementById('knockout-list').innerHTML = '<p class="form-status">Faca login para ver o mata-mata.</p>';
     setFeatured('-', 'vs', '-', 'Aguardando dados reais', 'Dados carregados pela API oficial');
     renderBetSlip();
 }
 
-function setFeatured(homeTeam, score, awayTeam, status, detail) {
-    document.getElementById('featured-home').textContent = homeTeam;
+function setFeatured(homeTeam, score, awayTeam, status, detail, scorers, redcards) {
+    document.getElementById('featured-home').innerHTML = homeTeam;
     document.getElementById('featured-score').textContent = score;
-    document.getElementById('featured-away').textContent = awayTeam;
+    document.getElementById('featured-away').innerHTML = awayTeam;
     document.getElementById('featured-status').textContent = status;
     document.getElementById('featured-detail').textContent = detail;
+    
+    const statsEl = document.getElementById('featured-stats');
+    if (scorers && scorers.length) {
+        document.getElementById('featured-scorers').textContent = scorers.map(s => `${s.playerName} (${s.goals})`).join(', ');
+    } else {
+        document.getElementById('featured-scorers').textContent = '-';
+    }
+    if (redcards && redcards.length) {
+        document.getElementById('featured-redcards').textContent = redcards.map(r => r.playerName).join(', ');
+    } else {
+        document.getElementById('featured-redcards').textContent = '-';
+    }
+    statsEl.style.display = scorers?.length || redcards?.length ? 'block' : 'none';
+}
+
+async function loadMatchStats(matchId) {
+    if (!state.token) return { topScorers: [], redCards: [] };
+    try {
+        return await request(`${WORLDCUP_URL}/api/world-cups/2026/matches/${matchId}/stats`, {
+            headers: authHeaders()
+        });
+    } catch {
+        return { topScorers: [], redCards: [] };
+    }
+}
+
+function teamFlagAndCode(teamName, teamCode) {
+    const code = teamCode || getCountryCode(teamName);
+    if (!code || code === 'UNK') {
+        return escapeHtml(teamName || '-');
+    }
+    return `<img src="${FLAG_ROOT}${code.toLowerCase()}.png" alt="${code}" width="20" height="14"> ${code}`;
+}
+
+function getCountryCode(teamName) {
+    if (!teamName) return 'UNK';
+    return countryCodes[teamName] || teamName.substring(0, 3).toUpperCase();
 }
 
 function matchToCard(match) {
@@ -237,9 +346,9 @@ function matchToCard(match) {
         <article class="match-card ${statusClass}">
             <span class="match-round">${escapeHtml(match.round || 'Copa 2026')}</span>
             <div class="match-teams">
-                <strong>${escapeHtml(match.homeTeam)}</strong>
+                <strong>${teamFlagAndCode(match.homeTeam, match.homeTeamCode)}</strong>
                 <b>${escapeHtml(matchScore(match))}</b>
-                <strong>${escapeHtml(match.awayTeam)}</strong>
+                <strong>${teamFlagAndCode(match.awayTeam, match.awayTeamCode)}</strong>
             </div>
             <small>${escapeHtml(statusLabel(match))} - ${escapeHtml(formatDate(match.kickoffAt))}</small>
         </article>

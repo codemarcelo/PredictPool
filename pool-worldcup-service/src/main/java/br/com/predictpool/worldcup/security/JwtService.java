@@ -14,14 +14,12 @@ import io.jsonwebtoken.security.Keys;
 public class JwtService {
 
     private final javax.crypto.SecretKey secretKey;
-    private final long expirationMinutes;
 
     public JwtService(
             @Value("${jwt.secret:predictpool-auth-service-secret-key-for-jwt-2026}") String secret,
             @Value("${jwt.expiration-minutes:120}") long expirationMinutes
     ) {
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        this.expirationMinutes = expirationMinutes;
     }
 
     public Claims validate(String token) {

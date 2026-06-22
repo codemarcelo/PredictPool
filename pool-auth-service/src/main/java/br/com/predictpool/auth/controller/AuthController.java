@@ -72,9 +72,9 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<Map<String, String>> me(
-            @RequestAttribute(required = false) String userId,
-            @RequestAttribute(required = false) String userEmail,
-            @RequestAttribute(required = false) String userName
+            @RequestAttribute(name = "userId", required = false) String userId,
+            @RequestAttribute(name = "userEmail", required = false) String userEmail,
+            @RequestAttribute(name = "userName", required = false) String userName
     ) {
         if (userId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token inválido ou ausente");

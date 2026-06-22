@@ -20,6 +20,7 @@ import br.com.predictpool.worldcup.domain.MatchStatus;
 import br.com.predictpool.worldcup.domain.Standings;
 import br.com.predictpool.worldcup.domain.TeamStanding;
 import br.com.predictpool.worldcup.dto.MatchResponse;
+import br.com.predictpool.worldcup.dto.MatchStatsResponse;
 import br.com.predictpool.worldcup.dto.MatchSyncResponse;
 import br.com.predictpool.worldcup.dto.MatchesResponse;
 import br.com.predictpool.worldcup.dto.StandingsResponse;
@@ -70,6 +71,14 @@ public class WorldCupService {
     public MatchResponse getBetEligibility(String id) {
         Match match = findMatch(id);
         return toResponse(match);
+    }
+
+    public MatchStatsResponse getMatchStats(String id) {
+        Match match = findMatch(id);
+        if (match.homeScore() != null) {
+            return new MatchStatsResponse(match.id(), List.of(), List.of());
+        }
+        return new MatchStatsResponse(match.id(), List.of(), List.of());
     }
 
     public StandingsResponse listStandings() {
@@ -142,14 +151,18 @@ public class WorldCupService {
                 match.competitionId(),
                 match.round(),
                 match.homeTeam(),
+                match.homeTeamCode(),
                 match.awayTeam(),
+                match.awayTeamCode(),
                 match.kickoffAt(),
                 match.status(),
                 match.homeScore(),
                 match.awayScore(),
                 match.canAcceptBet(repository.now()),
                 match.source(),
-                match.lastSyncedAt()
+                match.lastSyncedAt(),
+                List.of(),
+                List.of()
         );
     }
 

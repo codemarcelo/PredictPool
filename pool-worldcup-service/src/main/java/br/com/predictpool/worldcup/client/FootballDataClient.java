@@ -95,7 +95,9 @@ public class FootballDataClient implements WorldCupResultProvider {
                 "fifa-world-cup-2026",
                 match.stage(),
                 teamName(match.homeTeam()),
+                match.homeTeam() != null ? match.homeTeam().countryCode() : null,
                 teamName(match.awayTeam()),
+                match.awayTeam() != null ? match.awayTeam().countryCode() : null,
                 kickoffAt,
                 toStatus(match.status()),
                 score(fullTime == null ? null : fullTime.home()),
@@ -162,7 +164,13 @@ record FootballDataMatchResponse(
 ) {
 }
 
-record FootballDataTeam(String name) {
+record FootballDataTeam(String name, String code) {
+    String countryCode() {
+        if (code != null && !code.isBlank()) {
+            return code.toUpperCase();
+        }
+        return null;
+    }
 }
 
 record FootballDataScore(FootballDataFullTime fullTime) {

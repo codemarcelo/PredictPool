@@ -352,6 +352,18 @@ h1 {
     letter-spacing: -0.05em;
 }
 
+.match-teams strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.match-teams strong img {
+    border-radius: 2px;
+    vertical-align: middle;
+}
+
 .inline-form,
 .auth-form {
     margin-top: 22px;
